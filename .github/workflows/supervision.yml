@@ -1,0 +1,31 @@
+name: Supervision Oracle vers WhatsApp
+
+# Gratuit : s'exécute dans le cloud, même lorsque le PC local est éteint.
+# Les secrets sont configurés dans GitHub > Settings > Secrets and variables > Actions.
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # toutes les 5 minutes (minimum GitHub)
+  workflow_dispatch:        # permet un test manuel
+
+jobs:
+  superviser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupération du dépôt
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Envoi de l'alerte WhatsApp
+        run: python cloud_agent.py
+        env:
+          UM_API_KEY: ${{ secrets.UM_API_KEY }}
+          UM_ACCOUNT_ID: ${{ secrets.UM_ACCOUNT_ID }}
+          UM_PHONE: ${{ secrets.UM_PHONE }}
+          UM_METRICS_URL: ${{ secrets.UM_METRICS_URL }}
+          UM_SEUIL_DISQUE: ${{ secrets.UM_SEUIL_DISQUE }}
+          UM_SEUIL_TABLESPACE: ${{ secrets.UM_SEUIL_TABLESPACE }}
+          UM_SEUIL_SESSIONS: ${{ secrets.UM_SEUIL_SESSIONS }}
