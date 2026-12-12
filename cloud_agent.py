@@ -47,6 +47,11 @@ def construire_message(metriques: dict) -> str | None:
     horodatage = datetime.now(timezone.utc).isoformat(timespec="seconds")
     prefixe = "🔮 ORACLE | "
     if not metriques:
+        # Pas de métriques : message de présence, volontairement espacé.
+        intervalle = max(5, int(env("UM_HEARTBEAT_MINUTES", "10")))
+        minute = datetime.now(timezone.utc).minute
+        if minute % intervalle != 0:
+            return None
         return (
             prefixe + "ℹ️ INFO — Supervision hébergée active\n"
             "Hôte : cloud (PC local éteint)\n"
