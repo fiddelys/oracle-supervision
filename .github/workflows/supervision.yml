@@ -4,7 +4,7 @@ name: Supervision Oracle vers WhatsApp
 # Les secrets sont configurés dans GitHub > Settings > Secrets and variables > Actions.
 on:
   schedule:
-    - cron: '*/5 * * * *'   # toutes les 5 minutes (minimum GitHub)
+    - cron: '*/6 * * * *'   # toutes les 6 minutes (minimum GitHub : 5)
   workflow_dispatch:        # permet un test manuel
 
 jobs:
