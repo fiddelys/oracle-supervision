@@ -26,7 +26,7 @@ jobs:
           UM_ACCOUNT_ID: ${{ secrets.UM_ACCOUNT_ID }}
           UM_PHONE: ${{ secrets.UM_PHONE }}
           UM_METRICS_URL: ${{ secrets.UM_METRICS_URL }}
-          UM_HEARTBEAT_MINUTES: '5'
+          UM_HEARTBEAT_MINUTES: '1'
           UM_SEUIL_DISQUE: ${{ secrets.UM_SEUIL_DISQUE }}
           UM_SEUIL_TABLESPACE: ${{ secrets.UM_SEUIL_TABLESPACE }}
           UM_SEUIL_SESSIONS: ${{ secrets.UM_SEUIL_SESSIONS }}
