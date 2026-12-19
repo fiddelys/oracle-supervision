@@ -46,7 +46,7 @@ def _requete(methode: str, corps: dict | None = None) -> dict:
     if donnees:
         entetes["Content-Type"] = "application/json"
     requete = Request(API, data=donnees, headers=entetes, method=methode)
-    with urlopen(requete, timeout=30) as reponse:
+    with urlopen(requete, timeout=60) as reponse:
         contenu = reponse.read().decode("utf-8")
     return json.loads(contenu) if contenu else {}
 
