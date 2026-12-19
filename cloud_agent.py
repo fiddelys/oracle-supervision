@@ -20,6 +20,10 @@ import sys
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "python"))
+from core import etat_pc  # noqa: E402
 
 API = "https://api.unlimitedmessaging.app/message"
 
@@ -106,6 +110,52 @@ def main() -> int:
     if not env("UM_API_KEY") or not env("UM_PHONE"):
         print("Variables UM_API_KEY et UM_PHONE requises.")
         return 2
+    etat = etat_pc.lire()
+    timeout = max(2, int(env("UM_PC_TIMEOUT_MINUTES", "10")))
+    try:
+        derniere_vue = datetime.fromisoformat(etat.get("derniere_vue", ""))
+        age = (datetime.now(timezone.utc) - derniere_vue).total_seconds() / 60
+    except ValueError:
+        age = timeout + 1
+    hors_ligne = age > timeout
+    statut = str(etat.get("statut", "")).upper()
+
+    prefixe = "🔮 ORACLE | "
+    if hors_ligne and statut != "HORS_LIGNE":
+        message = (
+            prefixe + "🚨 CRITICAL — PC local hors ligne\n"
+            "🆔 Incident : PC-HORS-LIGNE\n"
+            "📍 Objet : PC-JEAN / signal de vie\n"
+            "💾 Base : Oracle-FREE (plus de mesure locale)\n"
+            "🖥️ Hôte : cloud\n"
+            "📊 Détail : Aucun signal du PC depuis " + str(round(age)) + " minutes.\n"
+            "⏱️ Heure : " + datetime.now(timezone.utc).isoformat(timespec="seconds") + "\n"
+            "🔧 Action : Allumer le PC ou vérifier la tâche OracleSupervision1min."
+        )
+        reussi, detail = envoyer(message)
+        etat["statut"] = "HORS_LIGNE"
+        try:
+            etat_pc.ecrire(etat)
+        except Exception as exc:
+            print("Etat non écrit : " + str(exc)[:100])
+        print(("OK — " if reussi else "ECHEC — ") + detail)
+        return 0 if reussi else 1
+    if not hors_ligne and statut == "HORS_LIGNE":
+        message = (
+            prefixe + "✅ RÉTABLI — PC local de nouveau en ligne\n"
+            "📍 Objet : PC-JEAN / signal de vie\n"
+            "📊 Détail : signal de vie reçu à nouveau.\n"
+            "⏱️ Heure : " + datetime.now(timezone.utc).isoformat(timespec="seconds")
+        )
+        reussi, detail = envoyer(message)
+        etat["statut"] = "EN_LIGNE"
+        try:
+            etat_pc.ecrire(etat)
+        except Exception as exc:
+            print("Etat non écrit : " + str(exc)[:100])
+        print(("OK — " if reussi else "ECHEC — ") + detail)
+        return 0 if reussi else 1
+
     message = construire_message(charger_metriques(env("UM_METRICS_URL")))
     if message is None:
         print("Aucune alerte : indicateurs normaux.")

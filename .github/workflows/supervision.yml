@@ -22,6 +22,7 @@ jobs:
       - name: Envoi de l'alerte WhatsApp
         run: python cloud_agent.py
         env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
           UM_API_KEY: ${{ secrets.UM_API_KEY }}
           UM_ACCOUNT_ID: ${{ secrets.UM_ACCOUNT_ID }}
           UM_PHONE: ${{ secrets.UM_PHONE }}
